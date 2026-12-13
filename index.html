@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>감자밭 참여 농장</title>
-<meta name="claude:search" content="고객이 재배에 참여하는 감자 농장 웹사이트 시제품. 참여 고객은 참여번호와 비밀코드로 들어가 자기 구역 자료만 보며 내 구역의 최신 사진, 성장일지, 농장 지도, 수확 요청을 보고, 운영자는 장비 상태, 사진 분류, 성장일지 승인, 수확 요청 처리를 관리하고 운영자 로그인은 따로 있다. 흙색과 잎 초록, 감자 노랑의 따뜻한 화면에 밭 사진 일러스트와 40개 구역 지도가 있다. 스마트팜, 주말농장, 농장 체험 포털과 비슷하다.">
+<meta name="claude:search" content="고객이 재배에 참여하는 감자 농장 웹사이트 시제품. 참여 고객은 구역 표찰 QR이나 참여번호와 비밀코드로 들어가 자기 구역 자료만 보며 내 구역의 최신 사진, 성장일지, 농장 지도, 수확 요청을 보고, 운영자는 장비 상태, 사진 분류, 성장일지 승인, 수확 요청 처리를 관리하고 운영자 로그인은 따로 있다. 흙색과 잎 초록, 감자 노랑의 따뜻한 화면에 밭 사진 일러스트와 40개 구역 지도가 있다. 스마트팜, 주말농장, 농장 체험 포털과 비슷하다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -191,9 +191,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div><label for="pno">참여번호</label><input id="pno" inputmode="numeric" autocomplete="username" placeholder="예: 17"></div>
         <div><label for="pcode">비밀코드</label><input id="pcode" type="password" inputmode="numeric" autocomplete="current-password" placeholder="숫자 4~6자리"></div>
         <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="keep" style="width:20px;min-height:0;height:20px" checked> 이 기기에서 30일 동안 로그인 유지</label>
+        <p class="chip wait" id="qrInfo" hidden style="border-radius:10px;padding:8px 12px"></p>
         <p class="err" id="lerr" role="alert"></p>
         <button class="btn" type="submit">내 구역 보기</button>
-        <p class="sample">예시 계정: 17번 · 2468, 22번 · 1357. 두 계정으로 번갈아 들어가 서로의 전용 자료가 보이지 않는지 확인해 보세요. 5회 틀리면 10분간 잠깁니다.</p>
+        <p class="sample">예시 계정: 17번 · 2468, 22번 · 1357, 그 밖의 구역은 시연용 공통 코드 1234. 17번과 22번으로 번갈아 들어가 서로의 전용 자료가 보이지 않는지 확인해 보세요. 5회 틀리면 10분간 잠깁니다.</p>
       </form>
       <form id="adminForm" novalidate hidden>
         <h2>운영자 로그인</h2>
@@ -401,6 +402,7 @@ const ACCOUNTS={
   17:{role:'customer',no:17,code:'2468',plants:24,cam:'CAM-01',sprout:21,lead:'오늘 아침 자동 촬영 사진에서 24포기 중 21포기의 싹이 보입니다.',title:'17번 구역, 싹이 고르게 올라왔어요'},
   22:{role:'customer',no:22,code:'1357',plants:24,cam:'CAM-02',sprout:24,lead:'어제 오후 자동 촬영 사진에서 24포기 모두 싹이 보입니다.',title:'22번 구역, 24포기 모두 싹이 났어요'}
 };
+for(let n=1;n<=40;n++)if(!ACCOUNTS[n])ACCOUNTS[n]={role:'customer',no:n,code:'1234',plants:24,cam:n<=20?'CAM-01':'CAM-02'};
 const ADMIN={role:'admin',id:'admin',pw:'farm2027'};
 const STAGES=['파종 3/18','발아 4/12','개화 5월 중순','비대 6월','수확 6월 하순'];
 const photos=[
@@ -417,12 +419,14 @@ const photos=[
   {zone:17,d:'3월 18일 10:20',stage:0,tod:'am',src:'운영자 QR 촬영',seed:3,note:'씨감자 24개 파종'},
   {zone:22,d:'3월 18일 10:31',stage:0,tod:'am',src:'운영자 QR 촬영',seed:5,note:'씨감자 24개 파종'}
 ];
+for(let n=40;n>=1;n--)if(![17,22,31].includes(n))photos.unshift({zone:n,d:n<=20?'4월 28일 06:30':'4월 27일 16:30',stage:1,tod:n<=20?'am':'pm',src:(n<=20?'CAM-01':'CAM-02')+' 자동 촬영',seed:100+n});
 const journals=[
   {d:'4월 15일',t:'발아 소식 · 싹이 올라왔습니다',type:'주요 단계',body:'파종 28일째, 농장 북쪽 이랑부터 싹이 올라왔습니다. 지난주 기온이 평년보다 높아 고르게 올라오는 중이며, 늦서리에 대비해 부직포를 준비해 두었습니다.',mine:{17:'사진에서 24포기 중 21포기의 싹이 확인됩니다. 나머지 3포기는 아직 흙 위로 보이지 않습니다.',22:'사진에서 24포기 중 22포기의 싹이 확인됩니다. 고랑 잡초는 다음 작업 때 정리합니다.'}},
   {d:'4월 1일',t:'멀칭과 물 관리',type:'정기',body:'검은 비닐 멀칭으로 흙 온도와 수분을 지키고 있습니다. 3월 말 비가 두 차례 와서 따로 물을 주지 않았습니다.',mine:{}},
   {d:'3월 18일',t:'씨감자를 심었습니다',type:'정기',body:'40개 구역에 씨감자를 심었습니다. 품종은 수미, 구역당 24포기 기준입니다.',mine:{17:'24포기를 심었습니다. 파종 사진이 기록에 있습니다.',22:'24포기를 심었습니다. 파종 사진이 기록에 있습니다.'}}
 ];
-const harvests={17:{status:'none'},22:{status:'none'}};
+const harvests={8:{status:'wait',kind:'부분',n:10,date:'6월 22일',way:'택배'},26:{status:'ok',kind:'전체',n:24,date:'6월 28일',way:'현장 체험',conf:'6월 28일 현장 수확체험'}};
+for(let n=1;n<=40;n++)harvests[n]??={status:'none'};
 const devices=[
   {id:'CAM-01',where:'1~20번 구역',last:'오늘 06:31',ok:58,fail:1,bat:'82%',state:'정상',times:['06:30','16:30'],video:false},
   {id:'CAM-02',where:'21~40번 구역',last:'어제 16:34',ok:51,fail:6,bat:'14%',state:'무응답 14시간',times:['06:30','16:30'],video:true},
@@ -461,12 +465,15 @@ const visible={
 /* ---------- auth & navigation ---------- */
 const setRole=adm=>{$('#r-cust').setAttribute('aria-pressed',!adm);$('#r-adm').setAttribute('aria-pressed',adm);$('#loginForm').hidden=adm;$('#adminForm').hidden=!adm};
 $('#r-cust').onclick=()=>setRole(false);$('#r-adm').onclick=()=>setRole(true);
-let user=null,fails=0,lockUntil=0;
+let user=null,fails=0,lockUntil=0,focusZone=null;
+const KEY='potato-farm-login';
+const save=u=>{try{u?localStorage.setItem(KEY,JSON.stringify({r:u.role,n:u.no||0,t:Date.now()})):localStorage.removeItem(KEY)}catch(e){}};
+try{const k=JSON.parse(localStorage.getItem(KEY)||'null');if(k&&Date.now()-k.t<30*864e5)user=k.r==='admin'?ADMIN:ACCOUNTS[k.n]||null}catch(e){}
 const CUST_NAV=[['home','나의 구역'],['records','성장 기록'],['map','농장 지도'],['harvest','수확 요청']];
 const ADM_NAV=[['admin','운영자 화면'],['map','농장 지도']];
 function renderWho(){
   $('#who').innerHTML=user?`<span>${user.role==='admin'?'운영자':esc(user.no)+'번 구역'}</span><button id="out">로그아웃</button>`:`<span>로그인 필요</span>`;
-  if(user)$('#out').onclick=()=>{user=null;setRole(false);renderWho();location.hash='login';toast('로그아웃했습니다')};
+  if(user)$('#out').onclick=()=>{user=null;save(null);setRole(false);renderWho();location.hash='login';toast('로그아웃했습니다')};
   const items=!user?[]:user.role==='admin'?ADM_NAV:CUST_NAV;
   $('#nav').innerHTML=items.map(([v,t])=>`<a href="#${v}" data-v="${v}">${t}</a>`).join('');
   $('#nav').style.display=user?'flex':'none';
@@ -478,7 +485,7 @@ $('#loginForm').addEventListener('submit',e=>{
   if(Date.now()<lockUntil){err.textContent='시도 횟수를 넘어 잠시 잠겼습니다. 10분 뒤 다시 시도하거나 운영자에게 문의하세요.';return}
   if(!no||!code){err.textContent='참여번호와 비밀코드를 모두 입력하세요.';return}
   const acc=ACCOUNTS[no];
-  if(acc&&acc.code===code){fails=0;err.textContent='';user=acc;$('#pcode').value='';filter='all';renderWho();location.hash='home';toast(`${acc.no}번 구역으로 로그인했습니다`);return}
+  if(acc&&acc.code===code){fails=0;err.textContent='';$('#qrInfo').hidden=true;user=acc;if($('#keep').checked)save(acc);$('#pcode').value='';filter='all';renderWho();location.hash='home';toast(`${acc.no}번 구역으로 로그인했습니다`);return}
   fails++;
   if(fails>=5){lockUntil=Date.now()+600000;err.textContent='5회 틀려 10분간 잠겼습니다. 이 시도는 인증 로그에 남습니다.'}
   else err.textContent=`참여번호 또는 비밀코드가 맞지 않습니다. (${fails}/5회)`;
@@ -486,16 +493,16 @@ $('#loginForm').addEventListener('submit',e=>{
 $('#adminForm').addEventListener('submit',e=>{
   e.preventDefault();
   const err=$('#aerr');
-  if($('#aid').value.trim()===ADMIN.id&&$('#apw').value===ADMIN.pw){err.textContent='';user=ADMIN;$('#apw').value='';renderWho();location.hash='admin';toast('운영자로 로그인했습니다')}
+  if($('#aid').value.trim()===ADMIN.id&&$('#apw').value===ADMIN.pw){err.textContent='';user=ADMIN;save(ADMIN);$('#apw').value='';renderWho();location.hash='admin';toast('운영자로 로그인했습니다')}
   else err.textContent='아이디 또는 비밀번호가 맞지 않습니다.';
 });
 
 /* ---------- home ---------- */
 function renderHome(){
-  const u=user,ph=visible.photos(u),mineP=ph.filter(p=>p.zone===u.no),p=mineP[0],z=String(u.no);
-  $('#heroPhoto').innerHTML=photoBox({...p,zone:z,alt:`${z}번 구역 최신 사진`},`${p.d} · ${p.src}`,'최신 사진');
-  $('#heroTitle').textContent=u.title;
-  $('#heroLead').textContent=`파종 41일째입니다. ${u.lead} 다음 성장일지는 4월 29일에 나옵니다.`;
+  const u=user,ph=visible.photos(u),p=ph.find(x=>x.zone===u.no),c=ph.find(x=>x.zone===null),z=String(u.no);
+  $('#heroPhoto').innerHTML=p?photoBox({...p,zone:z,alt:`${z}번 구역 최신 사진`},`${p.d} · ${p.src}`,'최신 사진'):photoBox({...c,alt:'농장 공통 전경'},`${c.d} · ${c.src}`,'농장 공통 전경');
+  $('#heroTitle').textContent=u.title||(p?`${z}번 구역, 싹이 올라왔어요`:`${z}번 구역 기록을 기다리고 있어요`);
+  $('#heroLead').textContent=`파종 41일째입니다. ${u.lead||(p?'최근 자동 촬영 사진이 올라왔습니다.':`이번 기간 ${z}번 구역 전용 사진이 아직 없어 농장 공통 사진을 보여드립니다.`)} 다음 성장일지는 4월 29일에 나옵니다.`;
   $('#facts').innerHTML=[['41일','파종 후'],[u.plants+'포기','내 구역'],['6월 하순','수확 예상']].map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
   $('#stages').innerHTML=STAGES.map((s,i)=>`<div class="${i<1?'done':i===1?'now':''}">${s}</div>`).join('');
   $('#recentStrip').innerHTML=ph.slice(0,6).map(p=>`<figure>${photoBox({...p,zone:p.zone?String(p.zone):''},p.d,p.zone?'내 구역':'농장 공통')}<figcaption>${esc(p.src)}</figcaption></figure>`).join('');
@@ -541,17 +548,17 @@ function renderMap(){
   s+=`<text x="70" y="52" font-size="13" font-weight="700" fill="#f6efe3">북</text>`;
   $('#map').innerHTML=s+'</svg>';
   document.querySelectorAll('.zone').forEach(g=>{const f=()=>zoneInfo(+g.dataset.z);g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
-  zoneInfo(myNo||17);
+  zoneInfo(focusZone||myNo||17);focusZone=null;
 }
 function zoneInfo(n){
   const cam=n<=20?'CAM-01':'CAM-02',box=$('#mapInfo');
   if(user.role==='admin'){
-    const p=photos.find(x=>x.zone===n),owner=ACCOUNTS[n]?'배정됨':'배정됨(예시 계정 없음)';
+    const p=photos.find(x=>x.zone===n),owner='참여 고객 배정됨';
     box.innerHTML=`<span class="chip">운영자 보기</span><h2 style="margin:10px 0 6px">${n}번 구역</h2><p class="sample">${owner} · ${cam} 촬영 범위</p>${p?photoBox({...p,zone:String(n)},p.d):'<p class="none">등록된 전용 사진 없음</p>'}`;
     return;
   }
   const me=n===user.no;
-  if(me){const p=visible.photos(user).find(x=>x.zone===n);box.innerHTML=`<span class="chip wait">내 구역</span><h2 style="margin:10px 0 6px">${n}번 구역</h2><p class="sample">${user.plants}포기 · ${cam} 촬영 범위</p>${photoBox({...p,zone:String(n)},p.d)}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn" href="#records" id="toMine">성장일지 보기</a><a class="btn ghost" href="#harvest">수확 요청</a></div>`;$('#toMine').onclick=()=>{filter='mine'};return}
+  if(me){const p=visible.photos(user).find(x=>x.zone===n);box.innerHTML=`<span class="chip wait">내 구역</span><h2 style="margin:10px 0 6px">${n}번 구역</h2><p class="sample">${user.plants}포기 · ${cam} 촬영 범위</p>${p?photoBox({...p,zone:String(n)},p.d):'<p class="none">이번 기간 전용 사진 없음</p>'}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn" href="#records" id="toMine">성장일지 보기</a><a class="btn ghost" href="#harvest">수확 요청</a></div>`;$('#toMine').onclick=()=>{filter='mine'};return}
   box.innerHTML=`<span class="chip off">다른 참여 구역</span><h2 style="margin:10px 0 6px">${n}번 구역</h2><p style="margin-bottom:14px">다른 참여 고객의 구역이라 전용 사진과 기록은 볼 수 없어요. 농장 공통 기록은 함께 볼 수 있습니다.</p><p class="sample" style="margin-bottom:14px">${cam} 촬영 범위</p><a class="btn ghost" href="#records" id="toCommon">농장 공통 기록 보기</a>`;
   $('#toCommon').onclick=()=>{filter='common'};
 }
@@ -622,8 +629,15 @@ function addLog(what){const n=new Date();logs.unshift({t:`오늘 ${String(n.getH
 const ROLE_VIEWS={customer:['home','records','map','harvest'],admin:['admin','map']};
 function route(){
   let v=location.hash.slice(1)||'home';
+  const qr=v.match(/^z-(\d{1,2})$/),zn=qr?+qr[1]:0;
+  if(qr&&zn>=1&&zn<=40){
+    if(!user){setRole(false);$('#pno').value=zn;$('#qrInfo').textContent=`${zn}번 구역 표찰에서 들어왔어요. 비밀코드만 입력하세요.`;$('#qrInfo').hidden=false;v='login'}
+    else if(user.role==='customer'&&user.no===zn){location.replace('#home');return}
+    else{focusZone=zn;toast(user.role==='admin'?`${zn}번 구역 표찰을 스캔했습니다`:'다른 참여 고객의 구역 표찰입니다');location.replace('#map');return}
+  }else if(qr)v='home';
   if(!user)v='login';
-  else if(!ROLE_VIEWS[user.role].includes(v)){
+  if(v==='login'&&!qr)$('#qrInfo').hidden=true;
+  if(user&&!ROLE_VIEWS[user.role].includes(v)){
     if(v==='admin')toast('운영자 화면은 운영자 계정으로만 열 수 있습니다.');
     location.replace('#'+ROLE_VIEWS[user.role][0]);return;
   }
